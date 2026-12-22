@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MyPlagCheck — Portal Akademik</title>
   <style>
-    :root { --navy:#0f172a; --navy-light:#1e293b; --gold:#c5a059; --gold-soft:#f7f1e3; --ivory:#f8f7f4; --border:#e2dfd7; --muted:#64748b; }
+    :root { --navy:#0f172a; --gold:#c5a059; --gold-soft:#f7f1e3; --ivory:#f8f7f4; --border:#e2dfd7; --muted:#64748b; }
     * { box-sizing:border-box; }
     body {
       margin:0; min-height:100vh; display:flex; flex-direction:column;
@@ -18,12 +18,11 @@
     }
     .brand { font-family:Georgia,serif; color:var(--gold); font-weight:700; font-size:1.2rem; }
     .nav-group { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    .nav-btn, .logout-link {
+    .nav-btn {
       background:transparent; color:#f8f7f4; border:1px solid transparent; padding:6px 12px;
-      border-radius:8px; font-size:.85rem; cursor:pointer; text-decoration:none;
+      border-radius:8px; font-size:.85rem; cursor:pointer;
     }
     .nav-btn.active, .nav-btn:hover { border-color:var(--gold); color:var(--gold); }
-    .logout-link { border-color:rgba(255,255,255,.25); }
     .wrap { max-width:680px; width:100%; margin:24px auto; padding:0 16px; flex:1; }
     .widgets { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:16px; }
     .widget {
@@ -59,12 +58,10 @@
       <button class="nav-btn active" onclick="openTab('menu', this)">Menu</button>
       <button class="nav-btn" onclick="openTab('semak', this)">Semak AI</button>
       <button class="nav-btn" onclick="openTab('puasa', this)">Puasa</button>
-      <a class="logout-link" href="{{ url_for('logout') }}">Keluar</a>
     </div>
   </nav>
 
   <div class="wrap">
-    <!-- WIDGET JAM, TARIKH & COUNTING DAY PUASA -->
     <div class="widgets">
       <div class="widget">
         <small>Jam Semasa</small>
@@ -81,22 +78,20 @@
     </div>
 
     <div class="card">
-      <!-- MENU UTAMA -->
       <section id="menu" class="section active">
-        <h2 style="margin:0 0 6px;font-family:Georgia,serif;">Selamat Datang, {{ user['full_name'] }}</h2>
-        <p style="margin:0;color:var(--muted);font-size:.9rem;">{{ user['email'] }} &bull; Portal berdaftar aktif.</p>
+        <h2 style="margin:0 0 6px;font-family:Georgia,serif;">Selamat Datang ke MyPlagCheck</h2>
+        <p style="margin:0;color:var(--muted);font-size:.9rem;">Akses terus tanpa log masuk.</p>
 
         <img
           class="hero-img"
           src="https://covers.openlibrary.org/b/id/10770149-L.jpg"
-          alt="Ilustrasi kaligrafi dan rujukan ilmiah"
+          alt="Ilustrasi buku dan rujukan ilmiah"
         />
 
         <button class="btn" onclick="openTabByName('semak')" style="margin-bottom:10px;">Masuk ke Semakan Dokumen AI</button>
         <button class="btn" onclick="openTabByName('puasa')" style="background:#fff;color:var(--navy);">Kemaskini Counting Day Puasa</button>
       </section>
 
-      <!-- SEMAK AI -->
       <section id="semak" class="section">
         <h2 style="margin:0 0 12px;font-family:Georgia,serif;">Pra-Semakan Dokumen (Gemini AI)</h2>
         <form id="uploadForm">
@@ -109,20 +104,19 @@
         <div id="resultBox" class="result"></div>
       </section>
 
-      <!-- COUNTING DAY PUASA -->
       <section id="puasa" class="section">
         <h2 style="margin:0 0 10px;font-family:Georgia,serif;">Penjejak Hari Puasa</h2>
         <p style="margin:0 0 14px;color:var(--muted);font-size:.88rem;">
-          Rekod bilangan hari puasa selesai (contoh: puasa ganti/sunat) dan sasaran anda.
+          Rekod bilangan hari puasa selesai (disimpan dalam pelayar anda).
         </p>
         <div class="fasting-row">
           <div>
             <label for="fastingDone">Hari Selesai</label>
-            <input type="number" id="fastingDone" min="0" max="365" value="{{ user['fasting_done'] }}" />
+            <input type="number" id="fastingDone" min="0" max="365" value="0" />
           </div>
           <div>
             <label for="fastingTarget">Sasaran Hari</label>
-            <input type="number" id="fastingTarget" min="1" max="365" value="{{ user['fasting_target'] }}" />
+            <input type="number" id="fastingTarget" min="1" max="365" value="30" />
           </div>
         </div>
         <button class="btn" onclick="saveFasting()">Simpan Rekod Puasa</button>
@@ -154,7 +148,6 @@
       } catch (_) {}
       document.getElementById("liveDate").textContent = hijri ? `${gregorian} • ${hijri}` : gregorian;
 
-      // Anggaran tarikh permulaan Ramadan seterusnya (rujuk rukyah/pengumuman rasmi JAKIM)
       const ramadanCandidates = [
         new Date("2027-02-07T00:00:00+08:00"),
         new Date("2028-01-27T00:00:00+08:00")
@@ -166,18 +159,16 @@
     updateClockAndWidgets();
     setInterval(updateClockAndWidgets, 1000);
 
-    async function saveFasting() {
-      const fasting_done = Number(document.getElementById("fastingDone").value || 0);
-      const fasting_target = Number(document.getElementById("fastingTarget").value || 30);
-      const res = await fetch("/api/fasting", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fasting_done, fasting_target })
-      });
-      const data = await res.json();
-      const baki = Math.max(0, data.fasting_target - data.fasting_done);
-      document.getElementById("fastingStatus").textContent =
-        `Tersimpan: ${data.fasting_done}/${data.fasting_target} hari (Baki: ${baki} hari).`;
+    const savedFasting = JSON.parse(localStorage.getItem("myplagcheck_fasting") || '{"done":0,"target":30}');
+    document.getElementById("fastingDone").value = savedFasting.done;
+    document.getElementById("fastingTarget").value = savedFasting.target;
+
+    function saveFasting() {
+      const done = Math.max(0, Number(document.getElementById("fastingDone").value || 0));
+      const target = Math.max(1, Number(document.getElementById("fastingTarget").value || 30));
+      localStorage.setItem("myplagcheck_fasting", JSON.stringify({ done, target }));
+      const baki = Math.max(0, target - done);
+      document.getElementById("fastingStatus").textContent = `Tersimpan: ${done}/${target} hari (Baki: ${baki} hari).`;
     }
 
     const form = document.getElementById("uploadForm");
