@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyPlagCheck — Sistem Pengesanan Plagiat Akademik</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --gold: #c5a059;
+      --gold-hover: #b08d45;
+      --gold-soft: #f7f1e3;
+      --ivory: #f8f7f4;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2dfd7;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      color: var(--text-main);
+    }
+
+    .card {
+      background: #ffffff;
+      border-top: 4px solid var(--gold);
+      padding: 36px 32px;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: #8c6d32;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      border: 1px solid #e6d5b3;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--navy);
+      letter-spacing: -0.3px;
+    }
+
+    p.subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin: 0 0 28px;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 7px;
+      color: var(--navy-light);
+      letter-spacing: 0.2px;
+    }
+
+    input[type="text"],
+    input[type="file"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--ivory);
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-sizing: border-box;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="file"]:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.2);
+      background: #ffffff;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: var(--navy);
+      color: #f8f7f4;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background: var(--navy-light);
+      border-color: var(--gold-hover);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      background: #64748b;
+      border-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .result {
+      margin-top: 22px;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .success {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold);
+      color: var(--navy);
+    }
+
+    .error {
+      background: #fef2f2;
+      border: 1px solid #dc2626;
+      color: #7f1d1d;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="brand-badge">Portal Akademik</span>
+    <h1>MyPlagCheck</h1>
+    <p class="subtitle">Sistem Pengesanan Plagiat Akademik. Muat naik dokumen PDF, DOCX, atau TXT untuk semakan keaslian.</p>
+
+    <form id="uploadForm">
+      <label for="title">Tajuk Dokumen</label>
+      <input type="text" id="title" name="title" placeholder="Contoh: Laporan Projek Akhir" required />
+
+      <label for="document">Pilih Dokumen (.pdf, .docx, .txt)</label>
+      <input type="file" id="document" name="document" accept=".pdf,.doc,.docx,.txt" required />
+
+      <button type="submit" id="submitBtn">Hantar &amp; Semak Plagiat</button>
+    </form>
+
+    <div id="resultBox" class="result"></div>
+    <div class="footer-note">MyPlagCheck &bull; Integrasi Turnitin Core API</div>
+  </div>
+
+  <script>
+    const form = document.getElementById("uploadForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultBox = document.getElementById("resultBox");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sedang menghantar...";
+      resultBox.style.display = "none";
+
+      const formData = new FormData(form);
+
+      try {
+        const res = await fetch("/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+
+        resultBox.style.display = "block";
+        if (res.ok) {
+          resultBox.className = "result success";
+          resultBox.innerHTML = `
+            <strong>Status:</strong> ${data.status}<br>
+            <strong>Mod:</strong> ${data.mode}<br>
+            <strong>Fail:</strong> ${data.filename}<br>
+            <strong>ID Hantaran:</strong> ${data.submission_id}<br>
+            <p style="margin:8px 0 0;">${data.message}</p>
+          `;
+        } else {
+          resultBox.className = "result error";
+          resultBox.textContent = data.error || "Ralat berlaku semasa memuat naik fail.";
+        }
+      } catch (err) {
+        resultBox.style.display = "block";
+        resultBox.className = "result error";
+        resultBox.textContent = "Gagal berhubung dengan pelayan.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Hantar & Semak Plagiat";
+      }
+    });
+  </script>
+</body>
+</html>
