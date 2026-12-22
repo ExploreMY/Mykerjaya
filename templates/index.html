@@ -3,436 +3,208 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyPlagCheck — Sistem Pengesanan Plagiat Akademik</title>
+  <title>MyPlagCheck — Portal Akademik</title>
   <style>
-    :root {
-      --navy: #0f172a;
-      --navy-light: #1e293b;
-      --gold: #c5a059;
-      --gold-hover: #b08d45;
-      --gold-soft: #f7f1e3;
-      --ivory: #f8f7f4;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border: #e2dfd7;
-    }
-
-    * { box-sizing: border-box; }
-
+    :root { --navy:#0f172a; --navy-light:#1e293b; --gold:#c5a059; --gold-soft:#f7f1e3; --ivory:#f8f7f4; --border:#e2dfd7; --muted:#64748b; }
+    * { box-sizing:border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      min-height: 100vh;
-      margin: 0;
-      color: var(--text-main);
-      display: flex;
-      flex-direction: column;
+      margin:0; min-height:100vh; display:flex; flex-direction:column;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); color:var(--navy);
     }
-
-    /* Bar Navigasi Menu */
     nav {
-      background: rgba(15, 23, 42, 0.92);
-      border-bottom: 1px solid rgba(197, 160, 89, 0.35);
-      padding: 14px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      background:rgba(15,23,42,.95); border-bottom:1px solid rgba(197,160,89,.35);
+      padding:12px 20px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;
     }
-
-    .nav-brand {
-      font-family: Georgia, "Times New Roman", serif;
-      color: var(--gold);
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
+    .brand { font-family:Georgia,serif; color:var(--gold); font-weight:700; font-size:1.2rem; }
+    .nav-group { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .nav-btn, .logout-link {
+      background:transparent; color:#f8f7f4; border:1px solid transparent; padding:6px 12px;
+      border-radius:8px; font-size:.85rem; cursor:pointer; text-decoration:none;
     }
-
-    .nav-links {
-      display: flex;
-      gap: 10px;
+    .nav-btn.active, .nav-btn:hover { border-color:var(--gold); color:var(--gold); }
+    .logout-link { border-color:rgba(255,255,255,.25); }
+    .wrap { max-width:680px; width:100%; margin:24px auto; padding:0 16px; flex:1; }
+    .widgets { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:16px; }
+    .widget {
+      background:#fff; border-top:3px solid var(--gold); border-radius:12px; padding:14px;
+      box-shadow:0 10px 25px rgba(0,0,0,.22);
     }
-
-    .nav-btn {
-      background: transparent;
-      color: #f8f7f4;
-      border: 1px solid transparent;
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .nav-btn:hover, .nav-btn.active {
-      border-color: var(--gold);
-      color: var(--gold);
-      background: rgba(197, 160, 89, 0.1);
-    }
-
-    /* Ruang Kandungan Utama */
-    .container {
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 24px 16px;
-    }
-
+    .widget small { display:block; color:var(--muted); font-size:.73rem; text-transform:uppercase; letter-spacing:.5px; }
+    .widget .big { font-size:1.25rem; font-weight:700; margin-top:4px; color:var(--navy); }
     .card {
-      background: #ffffff;
-      border-top: 4px solid var(--gold);
-      padding: 36px 30px;
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-      width: 100%;
-      max-width: 520px;
+      background:#fff; border-top:4px solid var(--gold); border-radius:16px; padding:28px;
+      box-shadow:0 20px 50px rgba(0,0,0,.35);
     }
-
-    .page-section {
-      display: none;
+    .section { display:none; }
+    .section.active { display:block; }
+    .hero-img { width:100%; max-height:210px; object-fit:cover; border-radius:12px; border:1px solid var(--border); margin:12px 0 18px; }
+    label { display:block; font-weight:600; font-size:.86rem; margin-bottom:6px; }
+    input[type="text"], input[type="file"], input[type="number"] {
+      width:100%; padding:11px 13px; border:1px solid var(--border); background:var(--ivory);
+      border-radius:10px; margin-bottom:14px; font-size:.92rem;
     }
-    .page-section.active {
-      display: block;
+    .btn {
+      width:100%; padding:12px; border:1px solid var(--gold); border-radius:10px;
+      background:var(--navy); color:#fff; font-weight:600; font-size:.93rem; cursor:pointer;
     }
-
-    .brand-badge {
-      display: inline-block;
-      background: var(--gold-soft);
-      color: #8c6d32;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      border: 1px solid #e6d5b3;
-    }
-
-    h1 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.85rem;
-      font-weight: 700;
-      margin: 0 0 10px;
-      color: var(--navy);
-    }
-
-    p.subtitle {
-      font-size: 0.92rem;
-      color: var(--text-muted);
-      margin: 0 0 24px;
-      line-height: 1.55;
-    }
-
-    .menu-grid {
-      display: grid;
-      gap: 12px;
-      margin-top: 16px;
-    }
-
-    .menu-item {
-      border: 1px solid var(--border);
-      background: var(--ivory);
-      border-radius: 12px;
-      padding: 16px;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-align: left;
-    }
-
-    .menu-item:hover {
-      border-color: var(--gold);
-      background: var(--gold-soft);
-    }
-
-    .menu-item strong {
-      display: block;
-      color: var(--navy);
-      font-size: 0.98rem;
-      margin-bottom: 4px;
-    }
-
-    .menu-item span {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    label {
-      display: block;
-      font-weight: 600;
-      font-size: 0.88rem;
-      margin-bottom: 7px;
-      color: var(--navy-light);
-    }
-
-    input[type="text"],
-    input[type="file"] {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      background: var(--ivory);
-      border-radius: 10px;
-      margin-bottom: 18px;
-      font-size: 0.94rem;
-      color: var(--text-main);
-    }
-
-    input[type="text"]:focus,
-    input[type="file"]:focus {
-      outline: none;
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.2);
-      background: #ffffff;
-    }
-
-    .btn-primary {
-      width: 100%;
-      padding: 13px;
-      background: var(--navy);
-      color: #f8f7f4;
-      border: 1px solid var(--gold);
-      border-radius: 10px;
-      font-size: 0.96rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .btn-primary:hover {
-      background: var(--navy-light);
-    }
-
-    .btn-primary:disabled {
-      background: #64748b;
-      border-color: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    .info-box {
-      background: var(--gold-soft);
-      border-left: 3px solid var(--gold);
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      line-height: 1.5;
-      color: var(--navy);
-      margin-bottom: 16px;
-    }
-
-    .result {
-      margin-top: 20px;
-      padding: 16px;
-      border-radius: 12px;
-      font-size: 0.88rem;
-      display: none;
-      line-height: 1.6;
-    }
-
-    .success {
-      background: var(--gold-soft);
-      border: 1px solid var(--gold);
-      color: var(--navy);
-    }
-
-    .error {
-      background: #fef2f2;
-      border: 1px solid #dc2626;
-      color: #7f1d1d;
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 12px 0;
-    }
-
-    .metric-box {
-      background: #ffffff;
-      border: 1px solid #e6d5b3;
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-
-    .metric-box small {
-      display: block;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .metric-box strong {
-      font-size: 0.96rem;
-      color: var(--navy);
-    }
-
-    .footer-note {
-      margin-top: 22px;
-      text-align: center;
-      font-size: 0.78rem;
-      color: #94a3b8;
-    }
+    .fasting-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .result { margin-top:16px; padding:14px; border-radius:10px; display:none; background:var(--gold-soft); border:1px solid var(--gold); font-size:.88rem; }
   </style>
 </head>
 <body>
-
-  <!-- BAR MENU NAVIGASI -->
   <nav>
-    <div class="nav-brand">MyPlagCheck</div>
-    <div class="nav-links">
-      <button class="nav-btn active" onclick="showPage('home', this)">Menu</button>
-      <button class="nav-btn" onclick="showPage('upload', this)">Semak</button>
-      <button class="nav-btn" onclick="showPage('guide', this)">Panduan</button>
+    <div class="brand">MyPlagCheck</div>
+    <div class="nav-group">
+      <button class="nav-btn active" onclick="openTab('menu', this)">Menu</button>
+      <button class="nav-btn" onclick="openTab('semak', this)">Semak AI</button>
+      <button class="nav-btn" onclick="openTab('puasa', this)">Puasa</button>
+      <a class="logout-link" href="{{ url_for('logout') }}">Keluar</a>
     </div>
   </nav>
 
-  <div class="container">
+  <div class="wrap">
+    <!-- WIDGET JAM, TARIKH & COUNTING DAY PUASA -->
+    <div class="widgets">
+      <div class="widget">
+        <small>Jam Semasa</small>
+        <div class="big" id="liveClock">--:--:--</div>
+      </div>
+      <div class="widget">
+        <small>Tarikh &amp; Hijrah</small>
+        <div class="big" id="liveDate" style="font-size:.98rem;">Memuatkan...</div>
+      </div>
+      <div class="widget">
+        <small>Undur Ramadan (Anggaran)</small>
+        <div class="big" id="ramadanCountdown">-- Hari</div>
+      </div>
+    </div>
+
     <div class="card">
+      <!-- MENU UTAMA -->
+      <section id="menu" class="section active">
+        <h2 style="margin:0 0 6px;font-family:Georgia,serif;">Selamat Datang, {{ user['full_name'] }}</h2>
+        <p style="margin:0;color:var(--muted);font-size:.9rem;">{{ user['email'] }} &bull; Portal berdaftar aktif.</p>
 
-      <!-- HALAMAN 1: MENU UTAMA -->
-      <section id="home" class="page-section active">
-        <span class="brand-badge">Portal Akademik</span>
-        <h1>MyPlagCheck</h1>
-        <p class="subtitle">Selamat datang. Sila pilih menu di bawah untuk memulakan pra-semakan keaslian dokumen menggunakan AI.</p>
+        <img
+          class="hero-img"
+          src="https://covers.openlibrary.org/b/id/10770149-L.jpg"
+          alt="Ilustrasi kaligrafi dan rujukan ilmiah"
+        />
 
-        <div class="menu-grid">
-          <div class="menu-item" onclick="showPageByName('upload')">
-            <strong>1. Semak Dokumen dengan AI</strong>
-            <span>Muat naik fail PDF, DOCX, atau TXT untuk analisis kesamaan, risiko AI, petikan, dan cadangan.</span>
-          </div>
-          <div class="menu-item" onclick="showPageByName('guide')">
-            <strong>2. Panduan &amp; Status Gemini API</strong>
-            <span>Ketahui format fail yang disokong dan cara konfigurasi GEMINI_API_KEY di Render.</span>
-          </div>
-        </div>
-
-        <div class="footer-note">MyPlagCheck &bull; Pra-Semakan Gemini AI</div>
+        <button class="btn" onclick="openTabByName('semak')" style="margin-bottom:10px;">Masuk ke Semakan Dokumen AI</button>
+        <button class="btn" onclick="openTabByName('puasa')" style="background:#fff;color:var(--navy);">Kemaskini Counting Day Puasa</button>
       </section>
 
-      <!-- HALAMAN 2: BORANG MUAT NAIK -->
-      <section id="upload" class="page-section">
-        <span class="brand-badge">Semakan Dokumen</span>
-        <h1>Muat Naik Fail</h1>
-        <p class="subtitle">Masukkan tajuk dan pilih fail dokumen anda untuk disemak oleh Gemini AI.</p>
-
+      <!-- SEMAK AI -->
+      <section id="semak" class="section">
+        <h2 style="margin:0 0 12px;font-family:Georgia,serif;">Pra-Semakan Dokumen (Gemini AI)</h2>
         <form id="uploadForm">
           <label for="title">Tajuk Dokumen</label>
-          <input type="text" id="title" name="title" placeholder="Contoh: Laporan Projek Akhir" required />
-
-          <label for="document">Pilih Dokumen (.pdf, .docx, .txt)</label>
+          <input type="text" id="title" name="title" required placeholder="Contoh: Bab 1 Kajian Literatur" />
+          <label for="document">Pilih Fail (.pdf, .docx, .txt)</label>
           <input type="file" id="document" name="document" accept=".pdf,.doc,.docx,.txt" required />
-
-          <button type="submit" id="submitBtn" class="btn-primary">Hantar &amp; Semak dengan AI</button>
+          <button class="btn" id="submitBtn" type="submit">Hantar &amp; Semak</button>
         </form>
-
         <div id="resultBox" class="result"></div>
-        <div class="footer-note">
-          <a href="#" onclick="showPageByName('home'); return false;" style="color:#8c6d32;text-decoration:none;">&larr; Kembali ke Menu Utama</a>
-        </div>
       </section>
 
-      <!-- HALAMAN 3: PANDUAN -->
-      <section id="guide" class="page-section">
-        <span class="brand-badge">Maklumat</span>
-        <h1>Panduan Pengguna</h1>
-        <div class="info-box">
-          <strong>Enjin Semasa:</strong> Pra-semakan berasaskan <strong>Gemini API</strong>. Aktif sepenuhnya sebaik <em>GEMINI_API_KEY</em> dimasukkan dalam tab <em>Environment</em> di Render.
-        </div>
-        <p class="subtitle" style="margin-bottom:14px;">
-          <strong>Format fail disokong:</strong> PDF, DOCX, dan TXT.<br /><br />
-          <strong>Langkah penggunaan:</strong><br />
-          1. Klik menu <strong>Semak</strong>.<br />
-          2. Isi tajuk dokumen anda.<br />
-          3. Pilih fail dan tekan <strong>Hantar &amp; Semak dengan AI</strong>.
+      <!-- COUNTING DAY PUASA -->
+      <section id="puasa" class="section">
+        <h2 style="margin:0 0 10px;font-family:Georgia,serif;">Penjejak Hari Puasa</h2>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:.88rem;">
+          Rekod bilangan hari puasa selesai (contoh: puasa ganti/sunat) dan sasaran anda.
         </p>
-        <button class="btn-primary" onclick="showPageByName('upload')">Teruskan ke Semakan &rarr;</button>
+        <div class="fasting-row">
+          <div>
+            <label for="fastingDone">Hari Selesai</label>
+            <input type="number" id="fastingDone" min="0" max="365" value="{{ user['fasting_done'] }}" />
+          </div>
+          <div>
+            <label for="fastingTarget">Sasaran Hari</label>
+            <input type="number" id="fastingTarget" min="1" max="365" value="{{ user['fasting_target'] }}" />
+          </div>
+        </div>
+        <button class="btn" onclick="saveFasting()">Simpan Rekod Puasa</button>
+        <p id="fastingStatus" style="margin-top:10px;font-size:.88rem;color:var(--muted);"></p>
       </section>
-
     </div>
   </div>
 
   <script>
-    function showPage(pageId, btnEl) {
-      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
-      document.getElementById(pageId).classList.add('active');
-
-      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
+    function openTab(id, el) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+    }
+    function openTabByName(id) {
+      const idx = { menu:0, semak:1, puasa:2 }[id];
+      const btns = document.querySelectorAll(".nav-btn");
+      openTab(id, btns[idx]);
     }
 
-    function showPageByName(pageId) {
-      const map = { home: 0, upload: 1, guide: 2 };
-      const buttons = document.querySelectorAll('.nav-btn');
-      showPage(pageId, buttons[map[pageId]]);
-    }
+    function updateClockAndWidgets() {
+      const now = new Date();
+      document.getElementById("liveClock").textContent = now.toLocaleTimeString("ms-MY");
+      const gregorian = now.toLocaleDateString("ms-MY", { weekday:"short", day:"numeric", month:"short", year:"numeric" });
+      let hijri = "";
+      try {
+        hijri = new Intl.DateTimeFormat("ms-MY-u-ca-islamic", { day:"numeric", month:"short", year:"numeric" }).format(now);
+      } catch (_) {}
+      document.getElementById("liveDate").textContent = hijri ? `${gregorian} • ${hijri}` : gregorian;
 
-    function escapeHtml(text) {
-      const div = document.createElement("div");
-      div.textContent = text == null ? "" : String(text);
-      return div.innerHTML;
+      // Anggaran tarikh permulaan Ramadan seterusnya (rujuk rukyah/pengumuman rasmi JAKIM)
+      const ramadanCandidates = [
+        new Date("2027-02-07T00:00:00+08:00"),
+        new Date("2028-01-27T00:00:00+08:00")
+      ];
+      const nextRamadan = ramadanCandidates.find(d => d > now) || ramadanCandidates[ramadanCandidates.length - 1];
+      const daysLeft = Math.max(0, Math.ceil((nextRamadan - now) / (1000 * 60 * 60 * 24)));
+      document.getElementById("ramadanCountdown").textContent = `${daysLeft} Hari`;
+    }
+    updateClockAndWidgets();
+    setInterval(updateClockAndWidgets, 1000);
+
+    async function saveFasting() {
+      const fasting_done = Number(document.getElementById("fastingDone").value || 0);
+      const fasting_target = Number(document.getElementById("fastingTarget").value || 30);
+      const res = await fetch("/api/fasting", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fasting_done, fasting_target })
+      });
+      const data = await res.json();
+      const baki = Math.max(0, data.fasting_target - data.fasting_done);
+      document.getElementById("fastingStatus").textContent =
+        `Tersimpan: ${data.fasting_done}/${data.fasting_target} hari (Baki: ${baki} hari).`;
     }
 
     const form = document.getElementById("uploadForm");
-    const submitBtn = document.getElementById("submitBtn");
     const resultBox = document.getElementById("resultBox");
-
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Sedang menganalisis dengan AI...";
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Menyemak...";
       resultBox.style.display = "none";
-
-      const formData = new FormData(form);
-
       try {
-        const res = await fetch("/upload", {
-          method: "POST",
-          body: formData,
-        });
+        const res = await fetch("/upload", { method: "POST", body: new FormData(form) });
         const data = await res.json();
-
         resultBox.style.display = "block";
         if (res.ok) {
-          resultBox.className = "result success";
-          const suggestionsHtml = Array.isArray(data.suggestions) && data.suggestions.length
-            ? `<p style="margin:10px 0 4px;"><strong>Cadangan Penambahbaikan:</strong></p><ul style="margin:0;padding-left:18px;">${data.suggestions.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>`
-            : "";
-
           resultBox.innerHTML = `
-            <strong>Status:</strong> ${escapeHtml(data.status)}<br>
-            <strong>Mod:</strong> ${escapeHtml(data.mode)}<br>
-            <strong>Fail:</strong> ${escapeHtml(data.filename)}
-            <div class="metrics-grid">
-              <div class="metric-box">
-                <small>Anggaran Kesamaan</small>
-                <strong>${escapeHtml(data.similarity_estimate || "-")}</strong>
-              </div>
-              <div class="metric-box">
-                <small>Anggaran Risiko AI</small>
-                <strong>${escapeHtml(data.ai_risk_estimate || "-")}</strong>
-              </div>
-            </div>
-            <p style="margin:8px 0 0;">${escapeHtml(data.message || "")}</p>
-            ${data.structure_notes ? `<p style="margin:8px 0 0;"><strong>Struktur &amp; Keaslian:</strong> ${escapeHtml(data.structure_notes)}</p>` : ""}
-            ${data.citation_notes ? `<p style="margin:8px 0 0;"><strong>Petikan &amp; Parafrasa:</strong> ${escapeHtml(data.citation_notes)}</p>` : ""}
-            ${suggestionsHtml}
+            <strong>Status:</strong> ${data.status}<br>
+            <strong>Kesamaan:</strong> ${data.similarity_estimate}<br>
+            <strong>Risiko AI:</strong> ${data.ai_risk_estimate}<br>
+            <p style="margin:8px 0 0;">${data.message}</p>
           `;
         } else {
-          resultBox.className = "result error";
-          resultBox.textContent = data.error || "Ralat berlaku semasa memuat naik fail.";
+          resultBox.textContent = data.error || "Ralat berlaku.";
         }
-      } catch (err) {
-        resultBox.style.display = "block";
-        resultBox.className = "result error";
-        resultBox.textContent = "Gagal berhubung dengan pelayan.";
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Hantar & Semak dengan AI";
+        btn.disabled = false;
+        btn.textContent = "Hantar & Semak";
       }
     });
   </script>
