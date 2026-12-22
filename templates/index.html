@@ -17,33 +17,93 @@
       --border: #e2dfd7;
     }
 
+    * { box-sizing: border-box; }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Bar Navigasi Menu */
+    nav {
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid rgba(197, 160, 89, 0.35);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav-brand {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--gold);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: #f8f7f4;
+      border: 1px solid transparent;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(197, 160, 89, 0.1);
+    }
+
+    /* Ruang Kandungan Utama */
+    .container {
+      flex: 1;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      margin: 0;
-      padding: 20px;
-      color: var(--text-main);
+      padding: 24px 16px;
     }
 
     .card {
       background: #ffffff;
       border-top: 4px solid var(--gold);
-      padding: 36px 32px;
+      padding: 36px 30px;
       border-radius: 16px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
+    }
+
+    .page-section {
+      display: none;
+    }
+    .page-section.active {
+      display: block;
     }
 
     .brand-badge {
       display: inline-block;
       background: var(--gold-soft);
       color: #8c6d32;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 1px;
       text-transform: uppercase;
@@ -55,18 +115,50 @@
 
     h1 {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.9rem;
+      font-size: 1.85rem;
       font-weight: 700;
-      margin: 0 0 8px;
+      margin: 0 0 10px;
       color: var(--navy);
-      letter-spacing: -0.3px;
     }
 
     p.subtitle {
       font-size: 0.92rem;
       color: var(--text-muted);
-      margin: 0 0 28px;
-      line-height: 1.5;
+      margin: 0 0 24px;
+      line-height: 1.55;
+    }
+
+    .menu-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .menu-item {
+      border: 1px solid var(--border);
+      background: var(--ivory);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .menu-item:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .menu-item strong {
+      display: block;
+      color: var(--navy);
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+
+    .menu-item span {
+      font-size: 0.84rem;
+      color: var(--text-muted);
     }
 
     label {
@@ -75,7 +167,6 @@
       font-size: 0.88rem;
       margin-bottom: 7px;
       color: var(--navy-light);
-      letter-spacing: 0.2px;
     }
 
     input[type="text"],
@@ -85,11 +176,9 @@
       border: 1px solid var(--border);
       background: var(--ivory);
       border-radius: 10px;
-      margin-bottom: 20px;
-      box-sizing: border-box;
+      margin-bottom: 18px;
       font-size: 0.94rem;
       color: var(--text-main);
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     input[type="text"]:focus,
@@ -100,47 +189,45 @@
       background: #ffffff;
     }
 
-    button {
+    .btn-primary {
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       background: var(--navy);
       color: #f8f7f4;
       border: 1px solid var(--gold);
       border-radius: 10px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 600;
-      letter-spacing: 0.4px;
       cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      transition: background 0.2s;
     }
 
-    button:hover {
+    .btn-primary:hover {
       background: var(--navy-light);
-      border-color: var(--gold-hover);
     }
 
-    button:active {
-      transform: scale(0.99);
-    }
-
-    button:disabled {
+    .btn-primary:disabled {
       background: #64748b;
       border-color: #94a3b8;
       cursor: not-allowed;
     }
 
-    .footer-note {
-      margin-top: 20px;
-      text-align: center;
-      font-size: 0.78rem;
-      color: #94a3b8;
+    .info-box {
+      background: var(--gold-soft);
+      border-left: 3px solid var(--gold);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--navy);
+      margin-bottom: 16px;
     }
 
     .result {
-      margin-top: 22px;
-      padding: 16px;
+      margin-top: 20px;
+      padding: 15px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       display: none;
       line-height: 1.6;
     }
@@ -156,29 +243,107 @@
       border: 1px solid #dc2626;
       color: #7f1d1d;
     }
+
+    .footer-note {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <span class="brand-badge">Portal Akademik</span>
-    <h1>MyPlagCheck</h1>
-    <p class="subtitle">Sistem Pengesanan Plagiat Akademik. Muat naik dokumen PDF, DOCX, atau TXT untuk semakan keaslian.</p>
 
-    <form id="uploadForm">
-      <label for="title">Tajuk Dokumen</label>
-      <input type="text" id="title" name="title" placeholder="Contoh: Laporan Projek Akhir" required />
+  <!-- BAR MENU NAVIGASI -->
+  <nav>
+    <div class="nav-brand">MyPlagCheck</div>
+    <div class="nav-links">
+      <button class="nav-btn active" onclick="showPage('home', this)">Menu</button>
+      <button class="nav-btn" onclick="showPage('upload', this)">Semak</button>
+      <button class="nav-btn" onclick="showPage('guide', this)">Panduan</button>
+    </div>
+  </nav>
 
-      <label for="document">Pilih Dokumen (.pdf, .docx, .txt)</label>
-      <input type="file" id="document" name="document" accept=".pdf,.doc,.docx,.txt" required />
+  <div class="container">
+    <div class="card">
 
-      <button type="submit" id="submitBtn">Hantar &amp; Semak Plagiat</button>
-    </form>
+      <!-- HALAMAN 1: MENU UTAMA -->
+      <section id="home" class="page-section active">
+        <span class="brand-badge">Portal Akademik</span>
+        <h1>MyPlagCheck</h1>
+        <p class="subtitle">Selamat datang. Sila pilih menu di bawah untuk memulakan semakan keaslian dokumen anda.</p>
 
-    <div id="resultBox" class="result"></div>
-    <div class="footer-note">MyPlagCheck &bull; Integrasi Turnitin Core API</div>
+        <div class="menu-grid">
+          <div class="menu-item" onclick="showPageByName('upload')">
+            <strong>1. Semak Dokumen Plagiat</strong>
+            <span>Muat naik fail PDF, DOCX, atau TXT untuk dihantar ke enjin semakan.</span>
+          </div>
+          <div class="menu-item" onclick="showPageByName('guide')">
+            <strong>2. Panduan &amp; Status Turnitin API</strong>
+            <span>Ketahui format fail yang disokong dan cara sambungan ke Turnitin.</span>
+          </div>
+        </div>
+
+        <div class="footer-note">MyPlagCheck &bull; Integrasi Turnitin Core API</div>
+      </section>
+
+      <!-- HALAMAN 2: BORANG MUAT NAIK -->
+      <section id="upload" class="page-section">
+        <span class="brand-badge">Semakan Dokumen</span>
+        <h1>Muat Naik Fail</h1>
+        <p class="subtitle">Masukkan tajuk dan pilih fail dokumen anda untuk disemak.</p>
+
+        <form id="uploadForm">
+          <label for="title">Tajuk Dokumen</label>
+          <input type="text" id="title" name="title" placeholder="Contoh: Laporan Projek Akhir" required />
+
+          <label for="document">Pilih Dokumen (.pdf, .docx, .txt)</label>
+          <input type="file" id="document" name="document" accept=".pdf,.doc,.docx,.txt" required />
+
+          <button type="submit" id="submitBtn" class="btn-primary">Hantar &amp; Semak Plagiat</button>
+        </form>
+
+        <div id="resultBox" class="result"></div>
+        <div class="footer-note">
+          <a href="#" onclick="showPageByName('home'); return false;" style="color:#8c6d32;text-decoration:none;">&larr; Kembali ke Menu Utama</a>
+        </div>
+      </section>
+
+      <!-- HALAMAN 3: PANDUAN -->
+      <section id="guide" class="page-section">
+        <span class="brand-badge">Maklumat</span>
+        <h1>Panduan Pengguna</h1>
+        <div class="info-box">
+          <strong>Status API Semasa:</strong> Mod DEMO aktif sehingga <em>TURNITIN_API_KEY</em> rasmi daripada institusi dimasukkan ke dalam tetapan pelayan Render.
+        </div>
+        <p class="subtitle" style="margin-bottom:14px;">
+          <strong>Format fail disokong:</strong> PDF, DOC, DOCX, dan TXT.<br /><br />
+          <strong>Langkah penggunaan:</strong><br />
+          1. Klik menu <strong>Semak</strong>.<br />
+          2. Isi tajuk dokumen anda.<br />
+          3. Pilih fail dan tekan <strong>Hantar &amp; Semak Plagiat</strong>.
+        </p>
+        <button class="btn-primary" onclick="showPageByName('upload')">Teruskan ke Semakan &rarr;</button>
+      </section>
+
+    </div>
   </div>
 
   <script>
+    function showPage(pageId, btnEl) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    function showPageByName(pageId) {
+      const map = { home: 0, upload: 1, guide: 2 };
+      const buttons = document.querySelectorAll('.nav-btn');
+      showPage(pageId, buttons[map[pageId]]);
+    }
+
     const form = document.getElementById("uploadForm");
     const submitBtn = document.getElementById("submitBtn");
     const resultBox = document.getElementById("resultBox");
