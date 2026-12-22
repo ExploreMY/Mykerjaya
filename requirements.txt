@@ -3,3 +3,4 @@ gunicorn
 google-genai
 pypdf
 python-docx
+werkzeug
