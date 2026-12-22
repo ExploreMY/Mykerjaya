@@ -89,7 +89,7 @@
       border-radius: 16px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
     }
 
     .page-section {
@@ -225,8 +225,8 @@
 
     .result {
       margin-top: 20px;
-      padding: 15px;
-      border-radius: 10px;
+      padding: 16px;
+      border-radius: 12px;
       font-size: 0.88rem;
       display: none;
       line-height: 1.6;
@@ -242,6 +242,33 @@
       background: #fef2f2;
       border: 1px solid #dc2626;
       color: #7f1d1d;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .metric-box {
+      background: #ffffff;
+      border: 1px solid #e6d5b3;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .metric-box small {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .metric-box strong {
+      font-size: 0.96rem;
+      color: var(--navy);
     }
 
     .footer-note {
@@ -271,27 +298,27 @@
       <section id="home" class="page-section active">
         <span class="brand-badge">Portal Akademik</span>
         <h1>MyPlagCheck</h1>
-        <p class="subtitle">Selamat datang. Sila pilih menu di bawah untuk memulakan semakan keaslian dokumen anda.</p>
+        <p class="subtitle">Selamat datang. Sila pilih menu di bawah untuk memulakan pra-semakan keaslian dokumen menggunakan AI.</p>
 
         <div class="menu-grid">
           <div class="menu-item" onclick="showPageByName('upload')">
-            <strong>1. Semak Dokumen Plagiat</strong>
-            <span>Muat naik fail PDF, DOCX, atau TXT untuk dihantar ke enjin semakan.</span>
+            <strong>1. Semak Dokumen dengan AI</strong>
+            <span>Muat naik fail PDF, DOCX, atau TXT untuk analisis kesamaan, risiko AI, petikan, dan cadangan.</span>
           </div>
           <div class="menu-item" onclick="showPageByName('guide')">
-            <strong>2. Panduan &amp; Status Turnitin API</strong>
-            <span>Ketahui format fail yang disokong dan cara sambungan ke Turnitin.</span>
+            <strong>2. Panduan &amp; Status Gemini API</strong>
+            <span>Ketahui format fail yang disokong dan cara konfigurasi GEMINI_API_KEY di Render.</span>
           </div>
         </div>
 
-        <div class="footer-note">MyPlagCheck &bull; Integrasi Turnitin Core API</div>
+        <div class="footer-note">MyPlagCheck &bull; Pra-Semakan Gemini AI</div>
       </section>
 
       <!-- HALAMAN 2: BORANG MUAT NAIK -->
       <section id="upload" class="page-section">
         <span class="brand-badge">Semakan Dokumen</span>
         <h1>Muat Naik Fail</h1>
-        <p class="subtitle">Masukkan tajuk dan pilih fail dokumen anda untuk disemak.</p>
+        <p class="subtitle">Masukkan tajuk dan pilih fail dokumen anda untuk disemak oleh Gemini AI.</p>
 
         <form id="uploadForm">
           <label for="title">Tajuk Dokumen</label>
@@ -300,7 +327,7 @@
           <label for="document">Pilih Dokumen (.pdf, .docx, .txt)</label>
           <input type="file" id="document" name="document" accept=".pdf,.doc,.docx,.txt" required />
 
-          <button type="submit" id="submitBtn" class="btn-primary">Hantar &amp; Semak Plagiat</button>
+          <button type="submit" id="submitBtn" class="btn-primary">Hantar &amp; Semak dengan AI</button>
         </form>
 
         <div id="resultBox" class="result"></div>
@@ -314,14 +341,14 @@
         <span class="brand-badge">Maklumat</span>
         <h1>Panduan Pengguna</h1>
         <div class="info-box">
-          <strong>Status API Semasa:</strong> Mod DEMO aktif sehingga <em>TURNITIN_API_KEY</em> rasmi daripada institusi dimasukkan ke dalam tetapan pelayan Render.
+          <strong>Enjin Semasa:</strong> Pra-semakan berasaskan <strong>Gemini API</strong>. Aktif sepenuhnya sebaik <em>GEMINI_API_KEY</em> dimasukkan dalam tab <em>Environment</em> di Render.
         </div>
         <p class="subtitle" style="margin-bottom:14px;">
-          <strong>Format fail disokong:</strong> PDF, DOC, DOCX, dan TXT.<br /><br />
+          <strong>Format fail disokong:</strong> PDF, DOCX, dan TXT.<br /><br />
           <strong>Langkah penggunaan:</strong><br />
           1. Klik menu <strong>Semak</strong>.<br />
           2. Isi tajuk dokumen anda.<br />
-          3. Pilih fail dan tekan <strong>Hantar &amp; Semak Plagiat</strong>.
+          3. Pilih fail dan tekan <strong>Hantar &amp; Semak dengan AI</strong>.
         </p>
         <button class="btn-primary" onclick="showPageByName('upload')">Teruskan ke Semakan &rarr;</button>
       </section>
@@ -344,6 +371,12 @@
       showPage(pageId, buttons[map[pageId]]);
     }
 
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text == null ? "" : String(text);
+      return div.innerHTML;
+    }
+
     const form = document.getElementById("uploadForm");
     const submitBtn = document.getElementById("submitBtn");
     const resultBox = document.getElementById("resultBox");
@@ -351,7 +384,7 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       submitBtn.disabled = true;
-      submitBtn.textContent = "Sedang menghantar...";
+      submitBtn.textContent = "Sedang menganalisis dengan AI...";
       resultBox.style.display = "none";
 
       const formData = new FormData(form);
@@ -366,12 +399,28 @@
         resultBox.style.display = "block";
         if (res.ok) {
           resultBox.className = "result success";
+          const suggestionsHtml = Array.isArray(data.suggestions) && data.suggestions.length
+            ? `<p style="margin:10px 0 4px;"><strong>Cadangan Penambahbaikan:</strong></p><ul style="margin:0;padding-left:18px;">${data.suggestions.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>`
+            : "";
+
           resultBox.innerHTML = `
-            <strong>Status:</strong> ${data.status}<br>
-            <strong>Mod:</strong> ${data.mode}<br>
-            <strong>Fail:</strong> ${data.filename}<br>
-            <strong>ID Hantaran:</strong> ${data.submission_id}<br>
-            <p style="margin:8px 0 0;">${data.message}</p>
+            <strong>Status:</strong> ${escapeHtml(data.status)}<br>
+            <strong>Mod:</strong> ${escapeHtml(data.mode)}<br>
+            <strong>Fail:</strong> ${escapeHtml(data.filename)}
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <small>Anggaran Kesamaan</small>
+                <strong>${escapeHtml(data.similarity_estimate || "-")}</strong>
+              </div>
+              <div class="metric-box">
+                <small>Anggaran Risiko AI</small>
+                <strong>${escapeHtml(data.ai_risk_estimate || "-")}</strong>
+              </div>
+            </div>
+            <p style="margin:8px 0 0;">${escapeHtml(data.message || "")}</p>
+            ${data.structure_notes ? `<p style="margin:8px 0 0;"><strong>Struktur &amp; Keaslian:</strong> ${escapeHtml(data.structure_notes)}</p>` : ""}
+            ${data.citation_notes ? `<p style="margin:8px 0 0;"><strong>Petikan &amp; Parafrasa:</strong> ${escapeHtml(data.citation_notes)}</p>` : ""}
+            ${suggestionsHtml}
           `;
         } else {
           resultBox.className = "result error";
@@ -383,7 +432,7 @@
         resultBox.textContent = "Gagal berhubung dengan pelayan.";
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Hantar & Semak Plagiat";
+        submitBtn.textContent = "Hantar & Semak dengan AI";
       }
     });
   </script>
