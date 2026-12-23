@@ -45,10 +45,10 @@ def index():
 @app.route("/upload", methods=["POST"])
 def upload_and_check():
     if "document" not in request.files:
-        return jsonify({"error": "Sila pilih fail dokumen terlebih dahulu."}), 400
+        return jsonify({"error": "Sila pilih fail resume/dokumen terlebih dahulu."}), 400
 
     file = request.files["document"]
-    title = request.form.get("title", file.filename or "Dokumen").strip()
+    title = request.form.get("title", file.filename or "Profil Kerjaya").strip()
 
     if not file.filename:
         return jsonify({"error": "Nama fail tidak sah."}), 400
@@ -66,33 +66,31 @@ def upload_and_check():
     if not GEMINI_API_KEY:
         return jsonify({
             "mode": "DEMO (Tiada GEMINI_API_KEY)",
-            "submission_id": "demo-ai-001",
             "title": title,
             "filename": safe_name,
             "status": "Menunggu API Key",
-            "similarity_estimate": "N/A",
-            "ai_risk_estimate": "N/A",
-            "message": "Fail berjaya dibaca. Tambah GEMINI_API_KEY dalam Environment Variables untuk analisis AI sebenar.",
+            "readiness_estimate": "N/A",
+            "ats_estimate": "N/A",
+            "message": "Fail berjaya dibaca. Tambah GEMINI_API_KEY dalam Environment Variables untuk analisis kerjaya AI sebenar.",
+            "roles": [],
             "suggestions": []
         })
 
     try:
         client = genai.Client(api_key=GEMINI_API_KEY)
         prompt = f"""
-Anda ialah pembantu pra-semakan integriti akademik untuk sistem MyPlagCheck.
-Analisis teks dokumen berikut (ini bukan semakan pangkalan data tertutup Turnitin).
-Pulangkan HANYA JSON sah (tanpa markdown) dengan struktur:
+Anda ialah penasihat kerjaya untuk portal InfoKerjaya.
+Analisis resume/dokumen kerjaya berikut dan pulangkan HANYA JSON sah (tanpa markdown) dengan struktur:
 {{
-  "similarity_estimate": "anggaran peratusan contoh 0%-100% + label risiko",
-  "ai_risk_estimate": "anggaran peratusan contoh 0%-100% + label risiko",
-  "summary": "ringkasan 2-3 ayat dalam Bahasa Melayu",
-  "structure_notes": "ulasan struktur & keaslian ayat",
-  "citation_notes": "ulasan kualiti petikan & parafrasa",
-  "suggestions": ["cadangan 1", "cadangan 2", "cadangan 3"]
+  "readiness_estimate": "contoh 75% - Sedia Temuduga",
+  "ats_estimate": "contoh 80% - Baik",
+  "summary": "ringkasan 2-3 ayat kekuatan calon dalam Bahasa Melayu",
+  "roles": ["jawatan sesuai 1", "jawatan sesuai 2", "jawatan sesuai 3"],
+  "suggestions": ["cadangan penambahbaikan 1", "cadangan 2", "cadangan 3"]
 }}
 
-Tajuk: {title}
-Teks:
+Tajuk / Sasaran: {title}
+Kandungan Dokumen:
 {excerpt}
 """
         response = client.models.generate_content(
@@ -104,25 +102,22 @@ Teks:
             analysis = parse_json_response(raw)
         except Exception:
             analysis = {
-                "similarity_estimate": "Rujuk ringkasan",
-                "ai_risk_estimate": "Rujuk ringkasan",
+                "readiness_estimate": "Rujuk ringkasan",
+                "ats_estimate": "Rujuk ringkasan",
                 "summary": raw[:1200],
-                "structure_notes": "",
-                "citation_notes": "",
+                "roles": [],
                 "suggestions": []
             }
 
         return jsonify({
             "mode": f"LIVE GEMINI AI ({GEMINI_MODEL})",
-            "submission_id": "ai-check",
             "title": title,
             "filename": safe_name,
             "status": "SELESAI",
-            "similarity_estimate": analysis.get("similarity_estimate", "-"),
-            "ai_risk_estimate": analysis.get("ai_risk_estimate", "-"),
+            "readiness_estimate": analysis.get("readiness_estimate", "-"),
+            "ats_estimate": analysis.get("ats_estimate", "-"),
             "message": analysis.get("summary", "Analisis selesai."),
-            "structure_notes": analysis.get("structure_notes", ""),
-            "citation_notes": analysis.get("citation_notes", ""),
+            "roles": analysis.get("roles", []),
             "suggestions": analysis.get("suggestions", [])
         })
 
