@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyPlagCheck — Portal Akademik</title>
+  <title>InfoKerjaya — Portal Kerjaya &amp; Semakan Resume AI</title>
   <style>
     :root { --navy:#0f172a; --gold:#c5a059; --gold-soft:#f7f1e3; --ivory:#f8f7f4; --border:#e2dfd7; --muted:#64748b; }
     * { box-sizing:border-box; }
@@ -23,7 +23,7 @@
       border-radius:8px; font-size:.85rem; cursor:pointer;
     }
     .nav-btn.active, .nav-btn:hover { border-color:var(--gold); color:var(--gold); }
-    .wrap { max-width:680px; width:100%; margin:24px auto; padding:0 16px; flex:1; }
+    .wrap { max-width:720px; width:100%; margin:24px auto; padding:0 16px; flex:1; }
     .widgets { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:16px; }
     .widget {
       background:#fff; border-top:3px solid var(--gold); border-radius:12px; padding:14px;
@@ -37,7 +37,11 @@
     }
     .section { display:none; }
     .section.active { display:block; }
-    .hero-img { width:100%; max-height:210px; object-fit:cover; border-radius:12px; border:1px solid var(--border); margin:12px 0 18px; }
+    .hero-img { width:100%; max-height:220px; object-fit:cover; border-radius:12px; border:1px solid var(--border); margin:12px 0 18px; }
+    .career-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:12px; }
+    .career-box { background:var(--ivory); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .career-box strong { display:block; margin-bottom:4px; }
+    .career-box span { font-size:.85rem; color:var(--muted); }
     label { display:block; font-weight:600; font-size:.86rem; margin-bottom:6px; }
     input[type="text"], input[type="file"], input[type="number"] {
       width:100%; padding:11px 13px; border:1px solid var(--border); background:var(--ivory);
@@ -48,15 +52,16 @@
       background:var(--navy); color:#fff; font-weight:600; font-size:.93rem; cursor:pointer;
     }
     .fasting-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .result { margin-top:16px; padding:14px; border-radius:10px; display:none; background:var(--gold-soft); border:1px solid var(--gold); font-size:.88rem; }
+    .result { margin-top:16px; padding:14px; border-radius:10px; display:none; background:var(--gold-soft); border:1px solid var(--gold); font-size:.88rem; line-height:1.55; }
   </style>
 </head>
 <body>
   <nav>
-    <div class="brand">MyPlagCheck</div>
+    <div class="brand">InfoKerjaya</div>
     <div class="nav-group">
-      <button class="nav-btn active" onclick="openTab('menu', this)">Menu</button>
-      <button class="nav-btn" onclick="openTab('semak', this)">Semak AI</button>
+      <button class="nav-btn active" onclick="openTab('utama', this)">Utama</button>
+      <button class="nav-btn" onclick="openTab('kerjaya', this)">Info Kerjaya</button>
+      <button class="nav-btn" onclick="openTab('semak', this)">Semak Resume</button>
       <button class="nav-btn" onclick="openTab('puasa', this)">Puasa</button>
     </div>
   </nav>
@@ -78,28 +83,51 @@
     </div>
 
     <div class="card">
-      <section id="menu" class="section active">
-        <h2 style="margin:0 0 6px;font-family:Georgia,serif;">Selamat Datang ke MyPlagCheck</h2>
-        <p style="margin:0;color:var(--muted);font-size:.9rem;">Akses terus tanpa log masuk.</p>
+      <section id="utama" class="section active">
+        <h2 style="margin:0 0 6px;font-family:Georgia,serif;">Selamat Datang ke InfoKerjaya</h2>
+        <p style="margin:0;color:var(--muted);font-size:.9rem;">Rujukan laluan kerjaya, persediaan temuduga, dan semakan resume berasaskan AI.</p>
 
         <img
           class="hero-img"
           src="https://covers.openlibrary.org/b/id/10770149-L.jpg"
-          alt="Ilustrasi buku dan rujukan ilmiah"
+          alt="Ilustrasi buku rujukan dan perancangan kerjaya"
         />
 
-        <button class="btn" onclick="openTabByName('semak')" style="margin-bottom:10px;">Masuk ke Semakan Dokumen AI</button>
-        <button class="btn" onclick="openTabByName('puasa')" style="background:#fff;color:var(--navy);">Kemaskini Counting Day Puasa</button>
+        <button class="btn" onclick="openTabByName('kerjaya')" style="margin-bottom:10px;">Teroka Info Kerjaya</button>
+        <button class="btn" onclick="openTabByName('semak')" style="background:#fff;color:var(--navy);">Semak Resume dengan AI</button>
+      </section>
+
+      <section id="kerjaya" class="section">
+        <h2 style="margin:0 0 8px;font-family:Georgia,serif;">Bidang &amp; Tip Kerjaya</h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:.88rem;">Panduan ringkas sebelum menghantar permohonan kerja atau latihan industri.</p>
+        <div class="career-grid">
+          <div class="career-box">
+            <strong>Teknologi &amp; Data</strong>
+            <span>Fokus pada portfolio projek GitHub, Python/SQL, dan penyelesaian masalah sebenar.</span>
+          </div>
+          <div class="career-box">
+            <strong>Pentadbiran &amp; Operasi</strong>
+            <span>Tekankan kecekapan koordinasi, pelaporan KPI, dan kemahiran komunikasi.</span>
+          </div>
+          <div class="career-box">
+            <strong>Kreatif &amp; Pemasaran</strong>
+            <span>Sediakan pautan kajian kes (case study), metrik kempen, dan etika hak cipta.</span>
+          </div>
+          <div class="career-box">
+            <strong>Persediaan Temuduga</strong>
+            <span>Gunakan format STAR (Situation, Task, Action, Result) untuk menjawab soalan.</span>
+          </div>
+        </div>
       </section>
 
       <section id="semak" class="section">
-        <h2 style="margin:0 0 12px;font-family:Georgia,serif;">Pra-Semakan Dokumen (Gemini AI)</h2>
+        <h2 style="margin:0 0 12px;font-family:Georgia,serif;">Semak Resume / Dokumen Kerjaya</h2>
         <form id="uploadForm">
-          <label for="title">Tajuk Dokumen</label>
-          <input type="text" id="title" name="title" required placeholder="Contoh: Bab 1 Kajian Literatur" />
-          <label for="document">Pilih Fail (.pdf, .docx, .txt)</label>
+          <label for="title">Jawatan Sasaran / Tajuk</label>
+          <input type="text" id="title" name="title" required placeholder="Contoh: Junior Software Engineer" />
+          <label for="document">Pilih Resume (.pdf, .docx, .txt)</label>
           <input type="file" id="document" name="document" accept=".pdf,.doc,.docx,.txt" required />
-          <button class="btn" id="submitBtn" type="submit">Hantar &amp; Semak</button>
+          <button class="btn" id="submitBtn" type="submit">Analisis dengan AI</button>
         </form>
         <div id="resultBox" class="result"></div>
       </section>
@@ -133,7 +161,7 @@
       if (el) el.classList.add("active");
     }
     function openTabByName(id) {
-      const idx = { menu:0, semak:1, puasa:2 }[id];
+      const idx = { utama:0, kerjaya:1, semak:2, puasa:3 }[id];
       const btns = document.querySelectorAll(".nav-btn");
       openTab(id, btns[idx]);
     }
@@ -159,14 +187,14 @@
     updateClockAndWidgets();
     setInterval(updateClockAndWidgets, 1000);
 
-    const savedFasting = JSON.parse(localStorage.getItem("myplagcheck_fasting") || '{"done":0,"target":30}');
+    const savedFasting = JSON.parse(localStorage.getItem("infokerjaya_fasting") || '{"done":0,"target":30}');
     document.getElementById("fastingDone").value = savedFasting.done;
     document.getElementById("fastingTarget").value = savedFasting.target;
 
     function saveFasting() {
       const done = Math.max(0, Number(document.getElementById("fastingDone").value || 0));
       const target = Math.max(1, Number(document.getElementById("fastingTarget").value || 30));
-      localStorage.setItem("myplagcheck_fasting", JSON.stringify({ done, target }));
+      localStorage.setItem("infokerjaya_fasting", JSON.stringify({ done, target }));
       const baki = Math.max(0, target - done);
       document.getElementById("fastingStatus").textContent = `Tersimpan: ${done}/${target} hari (Baki: ${baki} hari).`;
     }
@@ -177,25 +205,31 @@
       e.preventDefault();
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
-      btn.textContent = "Menyemak...";
+      btn.textContent = "Menganalisis...";
       resultBox.style.display = "none";
       try {
         const res = await fetch("/upload", { method: "POST", body: new FormData(form) });
         const data = await res.json();
         resultBox.style.display = "block";
         if (res.ok) {
+          const roles = Array.isArray(data.roles) && data.roles.length
+            ? `<p style="margin:8px 0 0;"><strong>Jawatan Sesuai:</strong> ${data.roles.join(", ")}</p>` : "";
+          const suggestions = Array.isArray(data.suggestions) && data.suggestions.length
+            ? `<ul style="margin:8px 0 0;padding-left:18px;">${data.suggestions.map(s => `<li>${s}</li>`).join("")}</ul>` : "";
           resultBox.innerHTML = `
             <strong>Status:</strong> ${data.status}<br>
-            <strong>Kesamaan:</strong> ${data.similarity_estimate}<br>
-            <strong>Risiko AI:</strong> ${data.ai_risk_estimate}<br>
+            <strong>Kesediaan:</strong> ${data.readiness_estimate}<br>
+            <strong>Skor ATS:</strong> ${data.ats_estimate}
             <p style="margin:8px 0 0;">${data.message}</p>
+            ${roles}
+            ${suggestions}
           `;
         } else {
           resultBox.textContent = data.error || "Ralat berlaku.";
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = "Hantar & Semak";
+        btn.textContent = "Analisis dengan AI";
       }
     });
   </script>
